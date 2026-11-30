@@ -5,3 +5,12 @@
 @media(max-width:370px){.nav{align-items:flex-start;flex-direction:column;padding-block:10px}.form-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 [hidden]{display:none!important}
+
+.nav nav{gap:clamp(10px,2vw,30px)}
+.route-panel{padding:12px;border:1px solid var(--line);border-radius:5px}
+.route-panel p{margin:0 0 8px}
+.route-panel iframe{width:100%;height:300px;border:0;display:block;margin-bottom:10px}
+.dates-grid input{display:block;max-width:100%;min-inline-size:0}
+#google-reviews article{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+@media(max-width:760px){.nav{flex-wrap:wrap;padding-block:12px}.nav nav{gap:10px 16px}}
+@media(max-width:520px){.dates-grid{grid-template-columns:1fr}.route-panel iframe{height:240px}}

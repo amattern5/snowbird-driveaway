@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Personal driveaway service for snowbirds traveling to Florida, Arizona, and the Carolinas.">
-<title>Snowbird Driveaway | We drive your car</title>
+<title>Snowbird Transportation | We drive your car</title>
 <link rel="stylesheet" href="./style.css">
 <script src="./app.js" defer></script>
 </head>
 <body>
 <header class="site-header"><div class="wrap nav">
-<a class="brand" href="#home"><span class="brand-dot" aria-hidden="true">✦</span><span>SNOWBIRD<span class="brand-small">DRIVEAWAY</span></span></a>
-<nav aria-label="Main navigation"><a href="#about">About</a><a href="#transport">Car transport</a><a class="button dark" href="#booking">Try booking</a></nav>
+<a class="brand" href="#home"><span class="brand-dot" aria-hidden="true">✦</span><span>SNOWBIRD<span class="brand-small">TRANSPORTATION</span></span></a>
+<nav aria-label="Main navigation"><a href="#about">About</a><a href="#transport">Car transport</a><a href="#commercial">Commercial solutions</a><a href="#reviews">Reviews</a><a class="button dark" href="#booking">Try booking</a></nav>
 </div></header>
 <main id="home">
 <section class="hero wrap">
@@ -27,27 +27,42 @@
 <article><div class="step-icon" aria-hidden="true">⚿</div><h3>Hand over the keys</h3><p>Once you approve the quote and confirm the schedule, meet your driver and go over the handoff together.</p></article>
 <article><div class="step-icon" aria-hidden="true">⚑</div><h3>Meet your car</h3><p>Your driver gets behind the wheel and drives your car directly to the agreed destination.</p></article>
 </div></section>
-<section id="about" class="about"><div class="wrap section about-grid"><div><p class="eyebrow">ABOUT SNOWBIRD DRIVEAWAY</p><h2>Built around the way snowbirds travel.</h2></div><div><p>Snowbird Driveaway started with a simple idea. Getting your own car to your winter home should fit around your travel plans.</p><p>Our service is designed for seasonal residents heading south or coming home. A dedicated driver handles the road miles, and we plan pickup and delivery around your timing and the route. If you’re on a tight schedule, tell us when you need the car so we can check what’s possible.</p></div></div></section>
+<section id="about" class="about"><div class="wrap section about-grid"><div><p class="eyebrow">ABOUT SNOWBIRD DRIVEAWAY</p><h2>Built around the way snowbirds travel.</h2></div><div><p>Snowbird Transportation started with a simple idea. Getting your own car to your winter home should fit around your travel plans.</p><p>Our service is designed for seasonal residents heading south or coming home. A dedicated driver handles the road miles, and we plan pickup and delivery around your timing and the route. If you’re on a tight schedule, tell us when you need the car so we can check what’s possible.</p></div></div></section>
+<section id="commercial" class="wrap section">
+<p class="eyebrow">COMMERCIAL SOLUTIONS</p><h2>Vehicle moves for dealerships and fleets.</h2>
+<p class="section-intro">Arrange dealer transfers, customer deliveries, and fleet relocations. A dedicated driver picks up the vehicle and drives it to the agreed destination.</p>
+<a class="button dark" href="#booking">Request a commercial quote</a>
+</section>
+<section id="reviews" class="about"><div class="wrap section">
+<p class="eyebrow">REVIEWS</p><h2>Customer reviews</h2>
+<div id="google-reviews"><p>Google reviews will appear here when the business profile is connected.</p></div>
+</div></section>
 <section id="booking" class="wrap section booking">
-<div><p class="eyebrow">BOOKING DEMO</p><h2>Where are you headed?</h2><p>Tell us where to pick up and deliver your car, and choose a pickup window that works for you.</p></div>
+<div><p class="eyebrow">BOOKING DEMO</p><h2>Where are you headed?</h2><p>Tell us where to pick up and deliver your car, and let us know when you need it.</p></div>
 <form id="booking-form">
 <fieldset><legend>Route</legend><div class="form-grid">
-<label>Pickup address<input name="origin" autocomplete="off" maxlength="220" placeholder="Street address, city, state, ZIP" required></label>
-<label>Delivery address<input name="destination" autocomplete="off" maxlength="220" placeholder="Street address, city, state, ZIP" required></label>
-<label>Approximate driving miles<input name="miles" type="number" min="1" max="6000" required></label>
-<div class="map-wrap"><a id="map-link" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving" target="_blank" rel="noopener">Check miles in Google Maps</a></div>
+<label>Pickup address<input name="origin" autocomplete="off" maxlength="220" list="origin-addresses" placeholder="Street address, city, state, ZIP" required></label>
+<label>Delivery address<input name="destination" autocomplete="off" maxlength="220" list="destination-addresses" placeholder="Street address, city, state, ZIP" required></label>
+<datalist id="origin-addresses"></datalist><datalist id="destination-addresses"></datalist>
+<div class="span route-panel" id="route-panel" hidden>
+<p id="route-status" role="status"></p>
+<iframe id="route-map" title="Google Maps driving route" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
+<a id="map-link" href="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving" target="_blank" rel="noopener">View route in Google Maps</a>
+</div>
 </div></fieldset>
-<fieldset><legend>Pickup window</legend><div class="form-grid">
-<label>Earliest pickup<input name="first" type="date" required></label><label>Latest pickup<input name="last" type="date" required></label>
-</div><p id="availability" class="hint" aria-live="polite">Checking unavailable dates…</p></fieldset>
+<fieldset><legend>Trip dates</legend><div class="form-grid dates-grid">
+<label>Earliest pickup date<input name="first" type="date" required></label><label>Date vehicle is needed<input name="last" type="date" required></label>
+</div><p><button id="example-trip" class="button" type="button" data-origin="Buffalo City Hall, Buffalo, NY" data-destination="Naples City Hall, Naples, FL" data-price="1713.34">Try an example trip</button></p><p id="availability" class="hint" aria-live="polite">Checking unavailable dates…</p></fieldset>
 <fieldset><legend>Your vehicle</legend><div class="form-grid">
-<label>Make<input name="make" maxlength="80" required></label><label>Model<input name="model" maxlength="80" required></label>
-<label>Year<input name="year" type="number" min="1900" required></label><label>Vehicle type<select name="vehicle" required><option value="">Choose a type</option><option value="sedan">Car or sedan</option><option value="suv">SUV or van</option><option value="truck">Pickup truck</option><option value="hybrid">Hybrid car</option></select></label>
+<label>Year<input name="year" type="number" min="1900" required></label>
+<label>Make<input name="make" list="vehicle-makes" maxlength="80" required></label>
+<label class="span">Model<input name="model" list="vehicle-models" maxlength="80" required></label>
+<datalist id="vehicle-makes"></datalist><datalist id="vehicle-models"></datalist>
 </div></fieldset>
 
-<button class="button dark" type="submit">Preview trip request</button><p class="hint">This demo keeps trip details on this page and does not create a booking or take payment.</p>
+<button class="button dark" type="submit">Preview trip request</button><p class="hint">This demo does not create a booking or take payment. Opening the directions link sends the entered addresses to Google Maps.</p>
 <p id="booking-message" role="status" tabindex="-1"></p>
 </form></section>
 </main>
-<footer><div class="wrap footer-inner"><span>Snowbird Driveaway</span><a href="#home">Back to top</a></div></footer>
+<footer><div class="wrap footer-inner"><span>Snowbird Transportation</span><a href="#home">Back to top</a></div></footer>
 </body></html>
