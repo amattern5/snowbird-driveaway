@@ -41,9 +41,9 @@
 <div><p class="eyebrow">BOOKING DEMO</p><h2>Where are you headed?</h2><p>Tell us where to pick up and deliver your car, and let us know when you need it.</p></div>
 <form id="booking-form">
 <fieldset><legend>Route</legend><div class="form-grid">
-<label>Pickup address<input name="origin" autocomplete="off" maxlength="220" list="origin-addresses" placeholder="Street address, city, state, ZIP" required></label>
-<label>Delivery address<input name="destination" autocomplete="off" maxlength="220" list="destination-addresses" placeholder="Street address, city, state, ZIP" required></label>
-<datalist id="origin-addresses"></datalist><datalist id="destination-addresses"></datalist>
+<div class="suggest-field"><label>Pickup address<input name="origin" maxlength="220" placeholder="Street address, city, state, ZIP" autocomplete="off" required></label><ul id="origin-addresses" class="suggestions" role="listbox" aria-label="Pickup addresses" hidden></ul></div>
+<div class="suggest-field"><label>Delivery address<input name="destination" maxlength="220" placeholder="Street address, city, state, ZIP" autocomplete="off" required></label><ul id="destination-addresses" class="suggestions" role="listbox" aria-label="Delivery addresses" hidden></ul></div>
+
 <div class="span route-panel" id="route-panel" hidden>
 <p id="route-status" role="status"></p>
 <iframe id="route-map" title="Google Maps driving route" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
@@ -56,8 +56,8 @@
 <fieldset><legend>Your vehicle</legend><div class="form-grid">
 <label>Year<input name="year" type="number" min="1900" required></label>
 <label>Make<input name="make" list="vehicle-makes" maxlength="80" required></label>
-<label class="span">Model<input name="model" list="vehicle-models" maxlength="80" required></label>
-<datalist id="vehicle-makes"></datalist><datalist id="vehicle-models"></datalist>
+<div class="suggest-field span"><label>Model<input name="model" maxlength="80" autocomplete="off" required></label><ul id="vehicle-models" class="suggestions" role="listbox" aria-label="Vehicle models" hidden></ul></div>
+<datalist id="vehicle-makes"></datalist>
 </div></fieldset>
 
 <button class="button dark" type="submit">Preview trip request</button><p class="hint">This demo does not create a booking or take payment. Opening the directions link sends the entered addresses to Google Maps.</p>

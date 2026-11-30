@@ -28,11 +28,82 @@ function options(id, values) {
   }));
 }
 options('vehicle-makes',makes);
+
+function suggestions(field, listId) {
+  const list = document.getElementById(listId);
+  field.setAttribute('role','combobox');
+  field.setAttribute('aria-autocomplete','list');
+  field.setAttribute('aria-controls',listId);
+  field.setAttribute('aria-expanded','false');
+  let values = [];
+  let active = -1;
+  function close() {
+    list.hidden = true;
+    field.setAttribute('aria-expanded','false');
+    field.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+  function choose(value) {
+    field.value = value;
+    values = [];
+    close();
+    field.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function render() {
+    close();
+    list.replaceChildren();
+    if (document.activeElement !== field || !values.length) return;
+    for (const [index,value] of values.entries()) {
+      const item = document.createElement('li');
+      item.id = listId+'-'+index;
+      item.setAttribute('role','option');
+      item.setAttribute('aria-selected','false');
+      item.textContent = value;
+      item.addEventListener('pointerdown',event => event.preventDefault());
+      item.addEventListener('click',() => choose(value));
+      list.append(item);
+    }
+    list.hidden = false;
+    field.setAttribute('aria-expanded','true');
+  }
+  field.addEventListener('focus',render);
+  field.addEventListener('blur',close);
+  field.addEventListener('keydown',event => {
+    if (event.key === 'Escape') { close(); return; }
+    if (event.key === 'Enter' && active >= 0 && !list.hidden) {
+      event.preventDefault();
+      choose(values[active]);
+      return;
+    }
+    if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || !values.length) return;
+    event.preventDefault();
+    if (list.hidden) render();
+    if (active >= 0) list.children[active].setAttribute('aria-selected','false');
+    active = event.key === 'ArrowDown' ? Math.min(active+1,values.length-1) : active <= 0 ? values.length-1 : active-1;
+    const item = list.children[active];
+    item.setAttribute('aria-selected','true');
+    field.setAttribute('aria-activedescendant',item.id);
+    item.scrollIntoView({block:'nearest'});
+  });
+  return matches => {
+    values = [...new Set(matches)].slice(0,8);
+    render();
+  };
+}
+const showModels = suggestions(fields.model,'vehicle-models');
+let currentModels = [];
+function filterModels() {
+  const query = fields.model.value.trim().toLowerCase();
+  showModels(query ? currentModels.filter(model => model.toLowerCase().startsWith(query) && model.toLowerCase() !== query) : []);
+}
+fields.model.addEventListener('input',filterModels);
+
 const modelOptions = new Map();
 function updateModels() {
   clearTimeout(modelTimer);
   const version = ++modelVersion;
-  options('vehicle-models',[]);
+  currentModels = [];
+  filterModels();
   if (!fields.make.value.trim() || !fields.year.value || !fields.year.validity.valid) return;
   const make = encodeURIComponent(fields.make.value.trim());
   const year = fields.year.value;
@@ -43,7 +114,10 @@ function updateModels() {
         const result = await requestJson(path);
         modelOptions.set(path,(result.Results || []).map(item=>item.Model_Name).filter(Boolean));
       }
-      if (version === modelVersion) options('vehicle-models',modelOptions.get(path));
+      if (version === modelVersion) {
+        currentModels = modelOptions.get(path);
+        filterModels();
+      }
     } catch { /* Manual vehicle entry stays available. */ }
   },400);
 }
@@ -82,16 +156,26 @@ function updateMap() {
 }
 for (const name of ['origin','destination']) {
   const field = fields[name];
+  const showAddresses = suggestions(field,name+'-addresses');
+  const previewAddresses = demoTrip ? [demoTrip.dataset.origin,demoTrip.dataset.destination] : [];
   let autocompleteTimer;
+  field.addEventListener('change',updateMap);
   field.addEventListener('input',() => {
     updateMap();
     clearTimeout(autocompleteTimer);
     const input = field.value.trim();
-    if (!googleMaps || input.length < 4 || Array.from(document.getElementById(name+'-addresses').options).some(option=>option.value===input)) return;
+    showAddresses([]);
+    if (input.length < 3) return;
+    if (demoTrip) {
+      const query = input.toLowerCase();
+      showAddresses(previewAddresses.filter(address => address.toLowerCase().includes(query) && address.toLowerCase() !== query));
+      return;
+    }
+    if (!googleMaps || input.length < 4) return;
     autocompleteTimer = setTimeout(async () => {
       try {
         const {suggestions} = await requestJson('/api/google/addresses',{input});
-        if (field.value.trim() === input) options(name+'-addresses',suggestions);
+        if (field.value.trim() === input) showAddresses(suggestions);
       } catch { /* Manual address entry stays available. */ }
     },550);
   });
