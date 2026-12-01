@@ -19,3 +19,11 @@
 .suggestions{list-style:none;margin:4px 0 0;padding:4px 0;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--white)}
 .suggestions li{padding:8px 10px;cursor:pointer}
 .suggestions li:hover,.suggestions li[aria-selected=true]{background:var(--wash)}
+
+.site-header .nav{flex-wrap:nowrap}
+.site-header nav{flex-wrap:nowrap;gap:clamp(10px,1.8vw,26px);white-space:nowrap}
+@media(max-width:760px){
+  .site-header .nav{flex-direction:column;align-items:flex-start;gap:10px}
+  .site-header nav{width:100%;overflow-x:auto;padding:4px 3px 8px;scroll-padding-inline:3px}
+  .site-header nav .button{flex-shrink:0}
+}
