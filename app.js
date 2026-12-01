@@ -158,7 +158,18 @@ function updateMap() {
   const example = demoTrip && origin === demoTrip.dataset.origin && destination === demoTrip.dataset.destination;
   routeStatus.textContent = example ? 'Example initial quote: ' + money.format(demoTrip.dataset.price) + '. Final pricing follows route and vehicle review.' : 'Open Google Maps for the full driving route. We’ll confirm pricing after reviewing your trip.';
   if (example) {
-    routeTolls.textContent = 'Sample tolls included: ' + tollMoney.format(demoTrip.dataset.tolls);
+    const {miles,hours,mileage,food,tolls} = demoTrip.dataset;
+    const lines = [
+      'Driving (' + Number(miles).toLocaleString('en-US') + ' miles × $2): ' + tollMoney.format(mileage),
+      'Food (' + hours + ' driving hours, ' + Math.ceil(Number(hours)/8) + ' blocks × $20): ' + tollMoney.format(food),
+      'Sample tolls: ' + tollMoney.format(tolls)
+    ];
+    routeTolls.replaceChildren(...lines.map(line => {
+      const item = document.createElement('span');
+      item.style.display = 'block';
+      item.textContent = line;
+      return item;
+    }));
     routeTolls.hidden = false;
   }
   if (!googleMaps) return;
