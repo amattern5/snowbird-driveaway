@@ -4,6 +4,8 @@ const message = document.querySelector('#booking-message');
 const map = document.querySelector('#map-link');
 const routePanel = document.querySelector('#route-panel');
 const routeStatus = document.querySelector('#route-status');
+const routeTolls = document.querySelector('#route-tolls');
+const tollMoney = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const routeMap = document.querySelector('#route-map');
 const demoTrip = document.querySelector('#example-trip');
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
@@ -148,12 +150,17 @@ function updateMap() {
   map.href = 'https://www.google.com/maps/dir/?' + query;
   routePanel.hidden = !origin || !destination;
   routeMap.hidden = true;
+  routeTolls.hidden = true;
   routeMap.removeAttribute('src');
   clearTimeout(routeTimer);
   const version = ++routeVersion;
   if (routePanel.hidden) return;
   const example = demoTrip && origin === demoTrip.dataset.origin && destination === demoTrip.dataset.destination;
   routeStatus.textContent = example ? 'Example initial quote: ' + money.format(demoTrip.dataset.price) + '. Final pricing follows route and vehicle review.' : 'Open Google Maps for the full driving route. We’ll confirm pricing after reviewing your trip.';
+  if (example) {
+    routeTolls.textContent = 'Sample tolls included: ' + tollMoney.format(demoTrip.dataset.tolls);
+    routeTolls.hidden = false;
+  }
   if (!googleMaps) return;
   routeStatus.textContent = 'Checking the route…';
   routeTimer = setTimeout(async () => {
@@ -161,6 +168,8 @@ function updateMap() {
       const result = await requestJson('/api/google/route',{origin,destination});
       if (version !== routeVersion) return;
       routeStatus.textContent = result.price == null ? 'We’ll confirm pricing after reviewing your trip.' : 'Initial quote: ' + money.format(result.price) + '. Final pricing follows route and vehicle review.';
+      routeTolls.textContent = result.tolls == null ? 'Toll estimate pending review.' : 'Estimated route tolls: ' + tollMoney.format(result.tolls);
+      routeTolls.hidden = false;
       if (result.map) {
         routeMap.src = result.map;
         routeMap.hidden = false;
