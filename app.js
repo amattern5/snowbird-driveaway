@@ -7,6 +7,7 @@ const routeStatus = document.querySelector('#route-status');
 const routeMap = document.querySelector('#route-map');
 const demoTrip = document.querySelector('#example-trip');
 const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const vehicleApi = 'https://vpic.nhtsa.dot.gov/api/vehicles/';
 const makes = 'Acura Audi BMW Buick Cadillac Chevrolet Chrysler Dodge Ford Genesis GMC Honda Hyundai Infiniti Jeep Kia Lexus Lincoln Mazda Mercedes-Benz MINI Mitsubishi Nissan Polestar Porsche Ram Rivian Subaru Tesla Toyota Volkswagen Volvo'.split(' ');
 let googleMaps = false;
 let routeTimer;
@@ -28,6 +29,21 @@ function options(id, values) {
   }));
 }
 options('vehicle-makes',makes);
+fields.make.addEventListener('focus',async () => {
+  const categories = ['passenger car','multipurpose passenger vehicle','truck'];
+  const results = await Promise.allSettled(categories.map(category =>
+    requestJson(vehicleApi + 'GetMakesForVehicleType/' + encodeURIComponent(category) + '?format=json')
+  ));
+  const catalog = new Map(makes.map(make => [make.toLowerCase(),make]));
+  for (const result of results) {
+    if (result.status !== 'fulfilled') continue;
+    for (const row of result.value.Results || []) {
+      const make = row.MakeName?.trim();
+      if (make && !catalog.has(make.toLowerCase())) catalog.set(make.toLowerCase(),make);
+    }
+  }
+  options('vehicle-makes',[...catalog.values()].sort((left,right)=>left.localeCompare(right,'en',{sensitivity:'base'})));
+},{once:true});
 
 function suggestions(field, listId) {
   const list = document.getElementById(listId);
@@ -107,7 +123,7 @@ function updateModels() {
   if (!fields.make.value.trim() || !fields.year.value || !fields.year.validity.valid) return;
   const make = encodeURIComponent(fields.make.value.trim());
   const year = fields.year.value;
-  const path = 'https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMakeYear/make/' + make + '/modelyear/' + year + '?format=json';
+  const path = vehicleApi + 'GetModelsForMakeYear/make/' + make + '/modelyear/' + year + '?format=json';
   modelTimer = setTimeout(async () => {
     try {
       if (!modelOptions.has(path)) {
